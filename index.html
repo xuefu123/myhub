@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nothing OS Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'nothing-red': '#D71921',
+              'nothing-dark': '#0f0f0f',
+              'nothing-gray': '#262626',
+              'clock-face': '#E6E6E6',
+            },
+            fontFamily: {
+              'sans': ['ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            backgroundImage: {
+              'dot-pattern': 'radial-gradient(#404040 1px, transparent 1px)',
+            },
+            backgroundSize: {
+              'dot-sm': '4px 4px',
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+      body {
+        background-color: #000;
+        color: #fff;
+        overflow: hidden; /* Prevent scrolling for dashboard feel */
+      }
+      /* Hide scrollbar */
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+
+    <!-- Import Map for React & Lucide -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+      }
+    }
+    </script>
+
+    <!-- Babel for JSX compilation in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Cloud, Sun, CloudRain, Snowflake, Wind, ArrowUp, ArrowDown } from 'lucide-react';
+
+        // --- COMPONENTS ---
+
+        // 1. CLOCK COMPONENT
+        const Clock = () => {
+            const [time, setTime] = useState(new Date());
+
+            useEffect(() => {
+                const timer = setInterval(() => setTime(new Date()), 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const hours = time.getHours().toString().padStart(2, '0');
+            const minutes = time.getMinutes().toString().padStart(2, '0');
+            const seconds = time.getSeconds().toString().padStart(2, '0');
+
+            const secondsRotation = time.getSeconds() * 6;
+            const minutesRotation = time.getMinutes() * 6 + time.getSeconds() * 0.1;
+            const hoursRotation = (time.getHours() % 12) * 30 + time.getMinutes() * 0.5;
+
+            return (
+                <div className="flex flex-col items-center justify-center w-full h-full gap-6 md:gap-10">
+                    {/* Analog Clock */}
+                    <div className="relative w-full max-w-[80%] aspect-square bg-clock-face rounded-full shadow-none border-none">
+                        
+                        {/* Hour Hand Container */}
+                        <div 
+                            className="absolute inset-0 z-10"
+                            style={{ transform: `rotate(${hoursRotation}deg)` }}
+                        >
+                            {/* Hour Hand: Thick Black Pill */}
+                            <div 
+                                className="absolute bg-black rounded-full left-1/2 top-1/2"
+                                style={{
+                                    width: '14%', 
+                                    height: '32%', 
+                                    transformOrigin: '50% 85%', 
+                                    transform: 'translate(-50%, -85%)', 
+                                }}
+                            ></div>
+                        </div>
+
+                        {/* Minute Hand Container */}
+                        <div 
+                            className="absolute inset-0 z-20"
+                            style={{ transform: `rotate(${minutesRotation}deg)` }}
+                        >
+                            {/* Minute Hand: Thin Grey Pill */}
+                            <div 
+                                className="absolute bg-[#585858] rounded-full left-1/2 top-1/2"
+                                style={{
+                                    width: '5%', 
+                                    height: '42%',
+                                    transformOrigin: '50% 85%',
+                                    transform: 'translate(-50%, -85%)',
+                                }}
+                            ></div>
+                        </div>
+
+                        {/* Second Hand Container */}
+                        <div 
+                            className="absolute inset-0 z-30"
+                            style={{ transform: `rotate(${secondsRotation}deg)` }}
+                        >
+                            {/* Second Hand: Red Dot Orbiting */}
+                            <div 
+                                className="absolute left-1/2 top-[12%] -translate-x-1/2 w-[6%] aspect-square bg-nothing-red rounded-full"
+                            ></div>
+                        </div>
+                        
+                        {/* Center Cap */}
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[4%] h-[4%] bg-[#585858] rounded-full z-20"></div>
+                    </div>
+
+                    {/* Digital Clock - Adjusted: All white, same size, no blink */}
+                    <div className="flex items-center justify-center w-full font-bold text-white leading-none tracking-widest gap-1 md:gap-2" style={{ fontSize: 'min(7.5vh, 4.5vw)' }}>
+                        <span className="tabular-nums">{hours}</span>
+                        {/* Colon 1: White, No Blink */}
+                        <div className="flex flex-col gap-[1vh] items-center justify-center h-[60%] px-1">
+                            <div className="w-[0.8vh] h-[0.8vh] bg-white rounded-full"></div>
+                            <div className="w-[0.8vh] h-[0.8vh] bg-white rounded-full"></div>
+                        </div>
+                        <span className="tabular-nums">{minutes}</span>
+                        {/* Colon 2: White, No Blink */}
+                        <div className="flex flex-col gap-[1vh] items-center justify-center h-[60%] px-1">
+                            <div className="w-[0.8vh] h-[0.8vh] bg-white rounded-full"></div>
+                            <div className="w-[0.8vh] h-[0.8vh] bg-white rounded-full"></div>
+                        </div>
+                        <span className="tabular-nums">{seconds}</span>
+                    </div>
+                </div>
+            );
+        };
+
+        // 2. WEATHER COMPONENT
+        const Weather = () => {
+            const [weather, setWeather] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState(null);
+
+            useEffect(() => {
+                if (!navigator.geolocation) {
+                    setError("NO GEO");
+                    setLoading(false);
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        try {
+                            const { latitude, longitude } = position.coords;
+                            // Added daily=temperature_2m_max,temperature_2m_min and timezone=auto
+                            const response = await fetch(
+                                `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+                            );
+                            const data = await response.json();
+                            setWeather({
+                                temperature: data.current.temperature_2m,
+                                weatherCode: data.current.weather_code,
+                                isDay: data.current.is_day === 1,
+                                maxTemp: data.daily.temperature_2m_max[0],
+                                minTemp: data.daily.temperature_2m_min[0]
+                            });
+                        } catch (err) {
+                            setError("ERR");
+                        } finally {
+                            setLoading(false);
+                        }
+                    },
+                    () => {
+                        setError("DENIED");
+                        setLoading(false);
+                    }
+                );
+            }, []);
+
+            const getWeatherIcon = (code) => {
+                const iconClass = "w-full h-full stroke-[1.5]"; 
+                if (code === 0 || code === 1) return <Sun className={`${iconClass} text-white`} />;
+                if (code === 2 || code === 3) return <Cloud className={`${iconClass} text-gray-400`} />;
+                if (code >= 51 && code <= 67) return <CloudRain className={`${iconClass} text-white`} />;
+                if (code >= 71 && code <= 77) return <Snowflake className={`${iconClass} text-white`} />;
+                return <Wind className={`${iconClass} text-gray-400`} />;
+            };
+
+            return (
+                <div className="flex flex-row items-center gap-6 w-full">
+                    {weather ? (
+                        <div className="flex items-center gap-6 md:gap-8 w-full">
+                            {/* Icon */}
+                            <div className="w-[12vh] h-[12vh] md:w-[15vh] md:h-[15vh] shrink-0">
+                                {getWeatherIcon(weather.weatherCode)}
+                            </div>
+                            
+                            {/* Temp Group */}
+                            <div className="flex items-center gap-4">
+                                {/* Current Temp */}
+                                <div className="font-bold text-white tracking-tighter leading-none" style={{ fontSize: 'min(14vh, 10vw)' }}>
+                                    {Math.round(weather.temperature)}°
+                                </div>
+
+                                {/* High/Low Temp */}
+                                <div className="flex flex-col justify-center gap-1 h-full pt-2">
+                                    <div className="flex items-center gap-1 text-gray-400">
+                                        <ArrowUp className="w-4 h-4 md:w-5 md:h-5" />
+                                        <span className="font-bold text-lg md:text-xl">{Math.round(weather.maxTemp)}°</span>
+                                    </div>
+                                    <div className="flex items-center gap-1 text-gray-600">
+                                        <ArrowDown className="w-4 h-4 md:w-5 md:h-5" />
+                                        <span className="font-bold text-lg md:text-xl">{Math.round(weather.minTemp)}°</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-4">
+                            {loading && <span className="text-2xl animate-pulse text-gray-500">...</span>}
+                            {error && <span className="text-2xl text-nothing-red">{error}</span>}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // 3. CALENDAR COMPONENT
+        const Calendar = () => {
+            const date = new Date();
+            const currentMonth = date.toLocaleString('default', { month: 'short' }).toUpperCase();
+            const currentYear = date.getFullYear(); // Added Year
+            const currentDay = date.getDate();
+
+            const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+            const firstDayOfMonth = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+
+            const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+            return (
+                <div className="w-[90%]">
+                    {/* Header: YEAR MONTH */}
+                    <div className="flex justify-start items-baseline mb-3 border-b border-white/20 pb-2 w-full gap-4">
+                         <span className="text-gray-400 font-bold tracking-widest leading-none text-2xl md:text-3xl">{currentYear}</span>
+                        <span className="text-white font-bold tracking-widest leading-none text-2xl md:text-3xl">{currentMonth}</span>
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1 md:gap-2 w-full text-center">
+                        {days.map((d) => (
+                            <div key={d} className="text-gray-500 mb-1 text-xs md:text-sm font-medium">{d}</div>
+                        ))}
+                        {[...Array(firstDayOfMonth)].map((_, i) => (
+                            <div key={`empty-${i}`} />
+                        ))}
+                        {[...Array(daysInMonth)].map((_, i) => {
+                            const day = i + 1;
+                            const isToday = day === currentDay;
+                            return (
+                                <div
+                                    key={day}
+                                    className={`
+                                        aspect-square flex items-center justify-center rounded-full mx-auto w-full max-w-[2.5rem] text-sm md:text-lg
+                                        ${isToday ? 'bg-nothing-red text-black font-bold' : 'text-gray-400 font-medium'}
+                                    `}
+                                >
+                                    {day}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        // 4. APP LAYOUT
+        const App = () => {
+            return (
+                <div className="w-screen h-screen bg-black text-white flex items-center justify-center overflow-hidden">
+                    {/* Stage Container: Strictly enforces 4:3 Aspect Ratio */}
+                    <div 
+                        className="relative bg-black flex flex-col justify-center p-8 sm:p-12 box-border border border-white/5 rounded-[3rem]"
+                        style={{
+                            width: 'min(100vw, 133.33vh)',
+                            height: 'min(75vw, 100vh)',
+                        }}
+                    >
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 h-full w-full items-center">
+                            
+                            {/* Clock Section (Left - 5 cols) */}
+                            <div className="md:col-span-5 flex flex-col items-center justify-center h-full w-full">
+                                <Clock />
+                            </div>
+
+                            {/* Right Column Group (Right - 7 cols) */}
+                            <div className="md:col-span-7 flex flex-col justify-between h-[85%] w-full py-4 pl-4 md:border-l border-white/10">
+                                
+                                {/* Top: Weather */}
+                                <div className="flex-1 flex items-center justify-center md:justify-start">
+                                    <Weather />
+                                </div>
+
+                                {/* Bottom: Calendar */}
+                                <div className="flex-1 flex items-end justify-center md:justify-start">
+                                    <Calendar />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // MOUNT
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
